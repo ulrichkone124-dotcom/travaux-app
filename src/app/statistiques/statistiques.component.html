@@ -1,0 +1,160 @@
+<div class="page">
+  <div class="entete">
+    <h1 class="titre">Accueil</h1>
+    <span class="sous-titre">Vue d'ensemble des travaux</span>
+  </div>
+
+  @if (chargement) {
+    <p class="vide">Chargement...</p>
+  } @else if (erreur) {
+    <div class="alerte">Impossible de charger les statistiques : {{ erreur }}</div>
+  } @else if (stats) {
+
+    <div class="kpi">
+      <div class="carte kpi-carte">
+        <p class="label">Surface parcourue</p>
+        <p class="valeur">{{ stats.surfaceM2 | number:'1.0-0' }}</p>
+        <p class="unite">m²</p>
+      </div>
+      <div class="carte kpi-carte">
+        <p class="label">Carburants et lubrifiant</p>
+        <p class="valeur orange">{{ stats.carburantL | number:'1.0-2' }}</p>
+        <p class="unite">L</p>
+      </div>
+      <div class="carte kpi-carte">
+        <p class="label">Jours de travail</p>
+        <p class="valeur">{{ stats.joursTotal | number:'1.0-0' }}</p>
+        <p class="unite">jours cumulés</p>
+      </div>
+      <div class="carte kpi-carte">
+        <p class="label">Dernier enregistrement</p>
+        <p class="valeur petit">{{ dernierDate ? formaterDate(dernierDate) : 'Aucun' }}</p>
+        <p class="unite">&nbsp;</p>
+      </div>
+    </div>
+
+    <div class="ligne-graph">
+      <section class="carte grand">
+        <div class="entete-carte">
+          <h2>Surface et jours par activité</h2>
+          <div class="legende-haut">
+            <span class="pastille bleu"></span>Surface (m²)
+            <span class="pastille orange"></span>Jours de travail
+          </div>
+        </div>
+
+        @if (barres.length) {
+          <div class="barres">
+            @for (b of barres; track b.designation) {
+              <div class="groupe">
+                <div class="paire">
+                  <div class="colonne">
+                    <span class="valeur-bar">{{ b.surface | number:'1.0-0' }}</span>
+                    <div class="barre bleu" [style.height.%]="b.hauteurSurface"></div>
+                  </div>
+                  <div class="colonne">
+                    <span class="valeur-bar">{{ b.jours | number:'1.0-0' }}</span>
+                    <div class="barre orange" [style.height.%]="b.hauteurJours"></div>
+                  </div>
+                </div>
+                <span class="etiquette" [title]="b.designation">{{ b.designation }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="vide">Aucune activité principale enregistrée.</p>
+        }
+      </section>
+
+      <section class="carte petit">
+        <h2>Répartition des surfaces</h2>
+
+        @if (segments.length) {
+          <div class="anneau-zone">
+            <svg viewBox="0 0 120 120" class="anneau">
+              <circle cx="60" cy="60" r="40" class="fond" />
+              @for (s of segments; track s.designation) {
+                <circle
+                  cx="60" cy="60" r="40"
+                  fill="none"
+                  [attr.stroke]="s.couleur"
+                  stroke-width="16"
+                  [attr.stroke-dasharray]="s.longueur + ' ' + CIRC"
+                  [attr.stroke-dashoffset]="-s.decalage"
+                  transform="rotate(-90 60 60)" />
+              }
+              <text x="60" y="62" text-anchor="middle" class="centre">{{ totalSurface | number:'1.0-0' }}</text>
+            </svg>
+
+            <ul class="legende">
+              @for (s of segments; track s.designation) {
+                <li>
+                  <span class="pastille" [style.background]="s.couleur"></span>
+                  <span class="nom" [title]="s.designation">{{ s.designation }}</span>
+                  <strong>{{ s.pourcentage | number:'1.0-1' }} %</strong>
+                </li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <p class="vide">Aucune donnée pour le moment.</p>
+        }
+      </section>
+    </div>
+
+    <div class="ligne-bas">
+      <section class="carte grand">
+        <h2>Derniers enregistrements</h2>
+        @if (stats.derniers.length) {
+          <div class="table-zone">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Section</th>
+                  <th>Désignation</th>
+                  <th>Unité</th>
+                  <th class="droite">Quantités</th>
+                  <th class="droite">Jours</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of stats.derniers; track $index) {
+                  <tr>
+                    <td>{{ formaterDate(d.date_creation) }}</td>
+                    <td>{{ nomSection(d.section) }}</td>
+                    <td class="tronque" [title]="d.designation">{{ d.designation }}</td>
+                    <td>{{ d.unite }}</td>
+                    <td class="droite gras">{{ d.quantite_realisee | number:'1.0-2' }}</td>
+                    <td class="droite gras">{{ d.nbre_jours ?? 0 }} jour(s)</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="vide">Aucun enregistrement pour le moment.</p>
+        }
+      </section>
+
+      <section class="carte petit">
+        <h2>Carburants et lubrifiant</h2>
+        @if (stats.parCarburant.length) {
+          @for (c of stats.parCarburant; track c.designation; let i = $index) {
+            <div class="ligne-prog">
+              <div class="entete-prog">
+                <span>{{ c.designation }}</span>
+                <strong>{{ c.total | number:'1.0-2' }} L</strong>
+              </div>
+              <div class="piste">
+                <div class="remplissage" [class.orange]="i % 2 === 1" [style.width.%]="pourcent(c.total, maxCarburant)"></div>
+              </div>
+            </div>
+          }
+        } @else {
+          <p class="vide">Aucun carburant enregistré.</p>
+        }
+      </section>
+    </div>
+  }
+</div>

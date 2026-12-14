@@ -1,0 +1,380 @@
+$bleu: #0a2540;
+$orange: #f57c00;
+$bleu-clair: #3b6ea5;
+$texte-doux: #6b7280;
+$bordure: #dde3ec;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.page {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+  color: #111827;
+}
+
+.entete {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+
+.titre {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin: 0;
+  color: $bleu;
+}
+
+.sous-titre {
+  color: $texte-doux;
+  font-size: 0.85rem;
+}
+
+.alerte {
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #d32f2f;
+}
+
+.vide {
+  color: $texte-doux;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.carte {
+  background: #fff;
+  border: 1px solid $bordure;
+  border-radius: 14px;
+  padding: 0.6rem 0.9rem;
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.carte h2 {
+  font-size: 0.9rem;
+  margin: 0 0 0.4rem;
+  color: $bleu;
+}
+
+.kpi {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.7rem;
+}
+
+.kpi-carte {
+  border-top: 4px solid $bleu;
+  padding: 0.5rem 0.9rem;
+}
+
+.kpi-carte .label {
+  color: $texte-doux;
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.kpi-carte .valeur {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: $bleu;
+  margin: 0.1rem 0 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.kpi-carte .valeur.orange {
+  color: $orange;
+}
+
+.kpi-carte .valeur.petit {
+  font-size: 0.95rem;
+  padding-top: 0.25rem;
+}
+
+.kpi-carte .unite {
+  color: $texte-doux;
+  font-size: 0.75rem;
+  margin: 0;
+}
+
+.ligne-graph {
+  height: 270px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.7rem;
+}
+
+.ligne-bas {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.7rem;
+}
+
+.grand,
+.petit {
+  min-width: 0;
+}
+
+.entete-carte {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.entete-carte h2 {
+  margin: 0;
+}
+
+.legende-haut {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: $texte-doux;
+}
+
+.pastille {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.pastille.bleu {
+  background: $bleu;
+}
+
+.pastille.orange {
+  background: $orange;
+  margin-left: 8px;
+}
+
+.barres {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 0.4rem;
+  border-bottom: 1px solid $bordure;
+  padding-top: 1rem;
+}
+
+.groupe {
+  flex: 1;
+  min-width: 0;
+  max-width: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.paire {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+
+.colonne {
+  width: 42%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.barre {
+  width: 100%;
+  max-width: 26px;
+  border-radius: 6px 6px 0 0;
+  min-height: 2px;
+}
+
+.barre.bleu {
+  background: $bleu;
+}
+
+.barre.orange {
+  background: $orange;
+}
+
+.valeur-bar {
+  font-size: 0.62rem;
+  color: $texte-doux;
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.etiquette {
+  width: 100%;
+  font-size: 0.68rem;
+  color: $texte-doux;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 4px;
+}
+
+.anneau-zone {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.anneau {
+  width: 130px;
+  height: 130px;
+  flex-shrink: 0;
+}
+
+.fond {
+  fill: none;
+  stroke: #eef3fb;
+  stroke-width: 16;
+}
+
+.centre {
+  font-size: 8px;
+  font-weight: bold;
+  fill: $bleu;
+}
+
+.legende {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  min-width: 0;
+}
+
+.legende li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.legende .nom {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legende strong {
+  margin-left: 6px;
+  color: $bleu;
+}
+
+.table-zone {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+th,
+td {
+  padding: 4px 6px;
+  border-bottom: 1px solid $bordure;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: $bleu;
+  font-weight: bold;
+  background: #f3f6fb;
+}
+
+.tronque {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.droite {
+  text-align: right;
+}
+
+.gras {
+  font-weight: bold;
+}
+
+.ligne-prog {
+  margin-bottom: 0.7rem;
+}
+
+.entete-prog {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 3px;
+  gap: 0.5rem;
+}
+
+.piste {
+  height: 9px;
+  background: #eef3fb;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.remplissage {
+  height: 100%;
+  background: $bleu;
+  border-radius: 6px;
+}
+
+.remplissage.orange {
+  background: $orange;
+}
+
+@media (max-width: 1000px) {
+  .page {
+    height: auto;
+    overflow: visible;
+  }
+
+  .kpi,
+  .ligne-graph,
+  .ligne-bas {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}

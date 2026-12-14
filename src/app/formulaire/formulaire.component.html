@@ -1,0 +1,89 @@
+@if (message) {
+  <div class="bulle" [class.succes]="messageType === 'succes'" [class.erreur]="messageType === 'erreur'" role="status">
+    <button type="button" class="bulle-fermer" (click)="message = ''" title="Fermer">×</button>
+    <div class="bulle-contenu">
+      <span class="icone">{{ messageType === 'succes' ? '→' : '×' }}</span>
+      <span>{{ message }}</span>
+    </div>
+  </div>
+}
+
+<div class="text-center">
+  <h1 class="titre-page">Travaux exécutés</h1>
+</div>
+
+<div class="formulaire p-4 border rounded">
+  @for (t of tableaux; track t.titre; let idx = $index) {
+    <section class="section-tableau">
+      <h2 class="titre-tableau text-center">{{ t.titre }}</h2>
+
+      <div class="zone-tableau">
+        @if (idx === 0) {
+          <div class="ligne-grille entetes">
+            <div class="cellule-vide"></div>
+            @for (champ of labels; track champ.cle) {
+              <div class="cellule"><strong>{{ champ.label }}</strong></div>
+            }
+          </div>
+        }
+
+        @for (ligne of t.lignes.controls; track $index; let i = $index) {
+          <div class="ligne-grille" [formGroup]="ligne">
+            <div class="cellule-vide boutons-lignes">
+              @if (i === 0) {
+                <button type="button" class="btn btn-primary btn-sm rounded-circle bouton-rond" (click)="ajouterLigne(t)">+</button>
+                <button type="button" class="btn btn-danger btn-sm rounded-circle bouton-rond" (click)="supprimerDerniereLigne(t)">−</button>
+              }
+            </div>
+
+            @for (champ of labels; track champ.cle) {
+              <div class="cellule">
+                @if (champ.cle === 'numeroOrdre') {
+                  <span class="fw-bold">{{ i + 1 }}</span>
+                } @else if (champ.cle === 'designation') {
+                  <select class="form-select form-select-sm" [formControlName]="champ.cle">
+                    <option value="" disabled>Choisir</option>
+                    @for (d of t.designations; track d.libelle) {
+                      <option [value]="d.libelle">{{ d.libelle }}</option>
+                    }
+                  </select>
+                } @else if (champ.cle === 'zone') {
+                  <input type="text" class="form-control form-control-sm" [formControlName]="champ.cle" (keydown)="verifierCaractere($event)" />
+                } @else {
+                  @if (champ.numerique) {
+                    <input type="number" min="0" class="form-control form-control-sm" [formControlName]="champ.cle" [readOnly]="champ.cle === 'quantiteRealisee'" />
+                  } @else {
+                    <input type="text" class="form-control form-control-sm" [formControlName]="champ.cle" />
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @if (t.total) {
+          <div class="ligne-grille total">
+            <div class="cellule-vide"></div>
+            <div class="cellule cellule-total-texte fw-bold">TOTAL</div>
+            <div class="cellule fw-bold">{{ t.uniteDefaut }}</div>
+            <div class="cellule"></div>
+            <div class="cellule"></div>
+            <div class="cellule"></div>
+            <div class="cellule"></div>
+            <div class="cellule"></div>
+            <div class="cellule"></div>
+            <div class="cellule"></div>
+            <div class="cellule"></div>
+            <div class="cellule fw-bold">{{ totaux(t)['quantiteRealisee'] }}</div>
+            <div class="cellule fw-bold">{{ totaux(t)['nbreJours'] }}</div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <div class="text-center">
+    <button type="button" class="btn btn-success mt-3" [disabled]="enCours" (click)="enregistrer()">Enregistrer</button>
+    <button type="button" class="btn btn-outline-secondary mt-3 ms-2" (click)="viderBrouillon()">Vider le brouillon</button>
+  </div>
+</div>

@@ -1,0 +1,192 @@
+<div class="page">
+  <header class="entete">
+    <div>
+      <h1>Historique</h1>
+      <p>Les enregistrements, tels qu'ils ont été saisis</p>
+    </div>
+
+    @if (!enRecherche) {
+      <div class="raccourcis">
+        @for (n of RACCOURCIS; track n) {
+          <button type="button" class="pilule" [class.actif]="nombre === n" (click)="choisirNombre(n)">
+            {{ n }}
+          </button>
+        }
+      </div>
+    }
+  </header>
+
+  @if (erreurAction) {
+    <div class="alerte" (click)="erreurAction = ''">{{ erreurAction }}</div>
+  }
+
+  <section class="recherche">
+    <input
+      type="text"
+      [(ngModel)]="saisie"
+      (keydown.enter)="rechercher()"
+      placeholder="Rechercher une désignation (ex. TPC, GASOIL, Talus...)" />
+
+    <button type="button" class="btn-enregistrer" (click)="rechercher()">Enregistrer</button>
+
+    @if (enRecherche) {
+      <button type="button" class="btn-effacer" (click)="reinitialiserRecherche()">Effacer la recherche</button>
+      <span class="resultat-recherche">
+        «&nbsp;{{ termeRecherche }}&nbsp;» : {{ total }} enregistrement(s) trouvé(s)
+      </span>
+    }
+  </section>
+
+  @if (!enRecherche) {
+    <section class="controles">
+      <label class="champ">
+        <span>Nombre à afficher</span>
+        <input type="number" min="1" max="50" [(ngModel)]="nombre" (change)="normaliser()" />
+      </label>
+
+      <label class="champ">
+        <span>À partir du n°</span>
+        <input type="number" min="1" [(ngModel)]="debut" (change)="normaliser()" />
+      </label>
+
+      <div class="navigation">
+        <button type="button" class="rond" (click)="precedent()" [disabled]="debut === 1" title="Précédent">←</button>
+        <button type="button" class="rond" (click)="suivant()" [disabled]="!peutAvancer" title="Suivant">→</button>
+      </div>
+
+      <label class="champ">
+        <span>Ordre</span>
+        <select (change)="changerOrdre($any($event.target).value)">
+          <option value="recents" [selected]="ordre === 'recents'">Les plus récents</option>
+          <option value="anciens" [selected]="ordre === 'anciens'">Les plus anciens</option>
+        </select>
+      </label>
+
+      <div class="compteur">
+        @if (total > 0) {
+          Enregistrements {{ debut }} à {{ fin }} sur {{ total }}
+        } @else {
+          Aucun enregistrement
+        }
+      </div>
+    </section>
+  }
+
+  @if (chargement) {
+    <p class="etat">Chargement...</p>
+  } @else if (erreur) {
+    <div class="alerte">Impossible de charger l'historique : {{ erreur }}</div>
+  } @else if (enRecherche && total === 0) {
+    <div class="introuvable">Désignation introuvable</div>
+  } @else if (total === 0) {
+    <p class="etat">Aucun enregistrement pour le moment.</p>
+  } @else {
+    <div class="liste">
+      @for (e of affiches; track e.date; let n = $index) {
+        <article class="carte">
+          <header class="carte-tete">
+            <span class="rang">{{ enRecherche ? n + 1 : debut + n }}</span>
+            <div class="infos">
+              <strong>{{ formaterDate(e.date) }}</strong>
+              <span>{{ e.nombreLignes }} ligne(s)</span>
+            </div>
+            <button type="button" class="btn-supp" (click)="supprimerEnregistrement(e.date)">Supprimer</button>
+          </header>
+
+          <div class="corps">
+            @for (g of e.groupes; track g.nom) {
+              <h3 class="titre-section">{{ g.nom }}</h3>
+
+              <table>
+                <thead>
+                  <tr>
+                    <th>N°</th>
+                    <th>Désignation des travaux</th>
+                    <th>Unité</th>
+                    <th>Zones d'intervention (PK, localité)</th>
+                    <th class="droite">Jour 1</th>
+                    <th class="droite">Jour 2</th>
+                    <th class="droite">Jour 3</th>
+                    <th class="droite">Jour 4</th>
+                    <th class="droite">Jour 5</th>
+                    <th class="droite">Jour 6</th>
+                    <th class="droite">Jour 7</th>
+                    <th class="droite">Quantités réalisées</th>
+                    <th class="droite">Nbre jours de travail</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (l of g.lignes; track l.id) {
+                    <tr>
+                      <td>{{ l.numero_ordre }}</td>
+                      <td class="designation">{{ l.designation }}</td>
+                      <td>{{ l.unite }}</td>
+                      <td>{{ l.zone }}</td>
+                      <td class="droite">{{ l.jour1 | number:'1.0-2' }}</td>
+                      <td class="droite">{{ l.jour2 | number:'1.0-2' }}</td>
+                      <td class="droite">{{ l.jour3 | number:'1.0-2' }}</td>
+                      <td class="droite">{{ l.jour4 | number:'1.0-2' }}</td>
+                      <td class="droite">{{ l.jour5 | number:'1.0-2' }}</td>
+                      <td class="droite">{{ l.jour6 | number:'1.0-2' }}</td>
+                      <td class="droite">{{ l.jour7 | number:'1.0-2' }}</td>
+                      <td class="droite gras">{{ l.quantite_realisee | number:'1.0-2' }}</td>
+                      <td class="droite">{{ l.nbre_jours }}</td>
+                      <td>
+                        <button type="button" class="btn-mod" (click)="ouvrirModification(l)">Modifier</button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (!enRecherche) {
+      <div class="pagination">
+        <button type="button" class="btn-page" (click)="precedent()" [disabled]="debut === 1">← Précédent</button>
+        <span>Enregistrements {{ debut }} à {{ fin }} sur {{ total }}</span>
+        <button type="button" class="btn-page" (click)="suivant()" [disabled]="!peutAvancer">Suivant →</button>
+      </div>
+    }
+  }
+</div>
+
+<!-- Fenêtre de modification d'une ligne -->
+@if (ligneEnEdition) {
+  <div class="fond-modal" (click)="fermerModification()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Modifier la ligne</h2>
+      <p class="sous-modal">{{ ligneEnEdition.designation }}</p>
+
+      <div class="grille-modal">
+        <label class="champ">
+          <span>Zone</span>
+          <input type="text" [(ngModel)]="edition.zone" />
+        </label>
+
+        @for (j of edition.jours; track $index; let i = $index) {
+          <label class="champ">
+            <span>Jour {{ i + 1 }}</span>
+            <input type="number" min="0" [(ngModel)]="edition.jours[i]" />
+          </label>
+        }
+
+        <label class="champ">
+          <span>Nbre jours de travail</span>
+          <input type="number" min="0" [(ngModel)]="edition.nbre_jours" />
+        </label>
+      </div>
+
+      <p class="note-modal">La quantité réalisée se recalcule automatiquement à partir des jours.</p>
+
+      <div class="actions-modal">
+        <button type="button" class="btn-page" (click)="fermerModification()">Annuler</button>
+        <button type="button" class="btn-enregistrer" (click)="enregistrerModification()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+}

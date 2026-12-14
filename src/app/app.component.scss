@@ -1,0 +1,154 @@
+:host {
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+}
+
+$bleu: #0a2540;
+$bleu-fonce: #061a2e;
+$orange: #f57c00;
+$blanc: #ffffff;
+$fond: #f4f7fb;
+
+.coque {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: $fond;
+  font-family: Arial, sans-serif;
+}
+
+.barre-laterale {
+  width: 250px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  background: $bleu;
+  color: $blanc;
+}
+
+// Logo et nom côte à côte
+.entreprise {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0 0.5rem;
+  padding: 0;
+}
+
+// Logo dans une case blanche arrondie
+.logo {
+  height: 40px;
+  width: auto;
+  max-width: 90px;
+  object-fit: contain;
+  background: $blanc;
+  border-radius: 10px;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.nom-entreprise {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: $blanc;
+  white-space: nowrap;
+}
+
+.marque {
+  margin: 1.5rem 0 0.5rem;
+  padding: 0.6rem 0.5rem;
+  border-top: 2px solid $orange;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: $blanc;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.menu a,
+.lien-secondaire {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  color: $blanc;
+  text-decoration: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.menu a:hover,
+.lien-secondaire:hover {
+  background: $bleu-fonce;
+}
+
+.menu a.actif {
+  background: $bleu-fonce;
+  font-weight: bold;
+}
+
+// Volet orange sur l'élément actif
+.menu a.actif::before {
+  content: '';
+  position: absolute;
+  left: -1rem;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  border-radius: 0 4px 4px 0;
+  background: $orange;
+}
+
+.icone {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bas {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+// Zone de contenu : toute la hauteur de la fenêtre, sans défilement de la page
+.contenu {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  padding: 1.2rem 1.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .coque {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+
+  .barre-laterale {
+    width: 100%;
+  }
+
+  .contenu {
+    height: auto;
+    overflow: visible;
+    padding: 1rem;
+  }
+}
