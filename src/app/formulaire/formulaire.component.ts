@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StatsService } from '../services/stats.service';
+import { enTetes } from '../config';
 
 interface Designation {
   libelle: string;
@@ -161,7 +162,10 @@ export class FormulaireComponent implements OnInit {
     const groupe: FormGroup = this.fb.group({});
     for (const champ of this.labels) {
       const valeur = valeursDefaut[champ.cle] ?? null;
-      const validateurs = champ.obligatoire ? [Validators.required] : [];
+      const validateurs = [
+        ...(champ.obligatoire ? [Validators.required] : []),
+        ...(champ.numerique ? [Validators.min(0)] : [])
+      ];
       groupe.addControl(champ.cle, this.fb.control<string | null>(valeur, validateurs));
     }
 
@@ -270,7 +274,7 @@ export class FormulaireComponent implements OnInit {
     this.http
       .post<{ succes?: boolean; lignesEnregistrees?: number; erreur?: string }>(URL_ENREGISTREMENT, {
         tableaux: tableauxAEnvoyer
-      })
+      }, { headers: enTetes() })
       .subscribe({
         next: () => {
           this.enCours = false;

@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { StatsService } from '../services/stats.service';
+import { enTetes } from '../config';
 
 interface LigneHistorique {
   id: number;
@@ -239,7 +240,7 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
     };
     this.edition.jours.forEach((v, i) => (corps['jour' + (i + 1)] = v));
 
-    this.http.post(URL_MODIFIER, corps).subscribe({
+    this.http.post(URL_MODIFIER, corps, { headers: enTetes() }).subscribe({
       next: () => {
         this.fermerModification();
         this.statsService.notifier();
@@ -256,7 +257,7 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
       return;
     }
     this.erreurAction = '';
-    this.http.post(URL_SUPPRIMER, { date }).subscribe({
+    this.http.post(URL_SUPPRIMER, { date }, { headers: enTetes() }).subscribe({
       next: () => this.statsService.notifier(),
       error: (err) => {
         this.erreurAction = 'Suppression non effectuée : ' + (err.error?.erreur ?? `statut ${err.status}`);
