@@ -87,7 +87,7 @@
           <header class="carte-tete">
             <span class="rang">{{ enRecherche ? n + 1 : debut + n }}</span>
             <div class="infos">
-              <strong>{{ formaterDate(e.date) }}</strong>
+              <strong>Créé le {{ formaterDate(e.date) }}</strong>
               <span>{{ periodeTexte(e) }} · {{ e.nombreLignes }} ligne(s)</span>
             </div>
             @if (e.archive) {

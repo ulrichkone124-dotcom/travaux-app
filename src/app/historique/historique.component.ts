@@ -238,7 +238,7 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
     if (!e.debut || !e.fin) {
       return 'Période non renseignée';
     }
-    return `Du ${formaterFr(e.debut)} au ${formaterFr(e.fin)}`;
+    return `Dans la semaine du ${formaterFr(e.debut)} au ${formaterFr(e.fin)}`;
   }
 
   // En-tête d'une colonne jour : la date si la période est connue, sinon « Jour n »
