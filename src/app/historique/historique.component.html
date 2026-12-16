@@ -111,7 +111,6 @@
                     }
                     <th class="droite">Quantités réalisées</th>
                     <th class="droite">Nbre jours de travail</th>
-                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -130,13 +129,6 @@
                       <td class="droite">{{ l.jour7 | number:'1.0-2' }}</td>
                       <td class="droite gras">{{ l.quantite_realisee | number:'1.0-2' }}</td>
                       <td class="droite">{{ l.nbre_jours }}</td>
-                      <td>
-                        @if (!e.archive) {
-                          <button type="button" class="btn-archiver" (click)="demanderArchivage(e.date)">Archiver</button>
-                        } @else {
-                          <span class="texte-archive">Archivé</span>
-                        }
-                      </td>
                     </tr>
                   }
                 </tbody>
@@ -157,15 +149,3 @@
   }
 </div>
 
-<!-- Question Oui / Non avant l'archivage -->
-@if (confirmation) {
-  <div class="fond-modal">
-    <div class="fenetre-confirmation" role="dialog" aria-modal="true">
-      <p class="question">{{ confirmation.message }}</p>
-      <div class="actions-modal">
-        <button type="button" class="btn-non" (click)="repondre(false)">Non</button>
-        <button type="button" class="btn-oui" (click)="repondre(true)">Oui</button>
-      </div>
-    </div>
-  </div>
-}
