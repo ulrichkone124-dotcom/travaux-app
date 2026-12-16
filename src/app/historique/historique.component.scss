@@ -173,12 +173,6 @@ $bordure: #e2e8f0;
   width: 175px;
 }
 
-.champ input:focus,
-.champ select:focus {
-  outline: none;
-  border-color: $bleu-clair;
-}
-
 .navigation {
   display: flex;
   gap: 0.4rem;
@@ -221,6 +215,7 @@ $bordure: #e2e8f0;
   border-radius: 12px;
   background: #fdecea;
   color: #d32f2f;
+  cursor: pointer;
 }
 
 .liste {
@@ -277,6 +272,16 @@ $bordure: #e2e8f0;
   opacity: 0.85;
 }
 
+// Étiquette « Archivé » dans l'en-tête d'un enregistrement
+.badge-archive {
+  margin-left: auto;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
 .corps {
   flex: 1;
   min-height: 0;
@@ -326,6 +331,29 @@ td.designation {
   color: $bleu;
 }
 
+// Bouton Archiver : disparaît après l'archivage
+.btn-archiver {
+  padding: 2px 8px;
+  border: 1px solid $bleu-clair;
+  border-radius: 8px;
+  background: #fff;
+  color: $bleu;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.btn-archiver:hover {
+  background: $orange;
+  border-color: $orange;
+  color: #fff;
+}
+
+.texte-archive {
+  font-size: 0.72rem;
+  color: $gris;
+  font-style: italic;
+}
+
 .pagination {
   display: flex;
   align-items: center;
@@ -355,6 +383,68 @@ td.designation {
   cursor: default;
 }
 
+.fond-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 37, 64, 0.45);
+}
+
+.fenetre-confirmation {
+  width: min(420px, 90vw);
+  padding: 1.4rem 1.6rem;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.question {
+  margin: 0 0 1.2rem;
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: $bleu;
+}
+
+.actions-modal {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.btn-oui,
+.btn-non {
+  min-width: 110px;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-oui {
+  border: none;
+  background: $orange;
+  color: #fff;
+}
+
+.btn-oui:hover {
+  background: $orange-fonce;
+}
+
+.btn-non {
+  border: 1px solid $bleu;
+  background: #fff;
+  color: $bleu;
+}
+
+.btn-non:hover {
+  background: $bleu;
+  color: #fff;
+}
+
 .liste::-webkit-scrollbar,
 .corps::-webkit-scrollbar {
   width: 6px;
@@ -365,95 +455,4 @@ td.designation {
 .corps::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 6px;
-}
-
-// Bouton Supprimer dans l'en-tête de chaque enregistrement
-.carte-tete .btn-supp {
-  margin-left: auto;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 8px;
-  background: transparent;
-  color: #fff;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
-.carte-tete .btn-supp:hover {
-  background: #d32f2f;
-  border-color: #d32f2f;
-}
-
-// Bouton Modifier dans chaque ligne
-.btn-mod {
-  padding: 2px 8px;
-  border: 1px solid $bleu-clair;
-  border-radius: 8px;
-  background: #fff;
-  color: $bleu;
-  font-size: 0.72rem;
-  cursor: pointer;
-}
-
-.btn-mod:hover {
-  background: $orange;
-  border-color: $orange;
-  color: #fff;
-}
-
-// Fenêtre de modification
-.fond-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(10, 37, 64, 0.45);
-}
-
-.modal {
-  width: min(560px, 92vw);
-  max-height: 90vh;
-  overflow: auto;
-  padding: 1.2rem 1.4rem;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-}
-
-.modal h2 {
-  margin: 0;
-  font-size: 1.2rem;
-  color: $bleu;
-}
-
-.sous-modal {
-  margin: 0.2rem 0 0.8rem;
-  color: $gris;
-  font-size: 0.85rem;
-}
-
-.grille-modal {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.6rem;
-}
-
-.grille-modal .champ input {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.note-modal {
-  margin: 0.8rem 0 0;
-  font-size: 0.75rem;
-  color: $gris;
-}
-
-.actions-modal {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.6rem;
-  margin-top: 1rem;
 }

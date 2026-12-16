@@ -13,6 +13,19 @@
 </div>
 
 <div class="formulaire p-4 border rounded">
+  <!-- Période de travail : les colonnes Jour 1 à Jour 7 prennent automatiquement les dates -->
+  <div class="periode">
+    <label>
+      Date de début
+      <input type="date" [(ngModel)]="dateDebut" (change)="sauvegarderBrouillon()" />
+    </label>
+    <label>
+      Date de fin
+      <input type="date" [(ngModel)]="dateFin" (change)="sauvegarderBrouillon()" />
+    </label>
+    <span class="aide-periode">Maximum 7 jours. Les colonnes des jours affichent les dates choisies.</span>
+  </div>
+
   @for (t of tableaux; track t.titre; let idx = $index) {
     <section class="section-tableau">
       <h2 class="titre-tableau text-center">{{ t.titre }}</h2>
@@ -22,7 +35,7 @@
           <div class="ligne-grille entetes">
             <div class="cellule-vide"></div>
             @for (champ of labels; track champ.cle) {
-              <div class="cellule"><strong>{{ champ.label }}</strong></div>
+              <div class="cellule"><strong>{{ libelleColonne(champ) }}</strong></div>
             }
           </div>
         }

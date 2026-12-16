@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StatsService } from '../services/stats.service';
 import { enTetes } from '../config';
 
@@ -19,13 +19,24 @@ interface Tableau {
 }
 
 const URL_ENREGISTREMENT = '/travaux/enregistrer.php';
-// Clé du brouillon dans le navigateur (sauvegardé à chaque modification)
 const CLE_BROUILLON = 'travaux-brouillon';
+
+// Ajoute n jours à une date au format AAAA-MM-JJ
+function ajouterJours(iso: string, n: number): string {
+  const [a, m, j] = iso.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, j + n)).toISOString().slice(0, 10);
+}
+
+// Affiche une date AAAA-MM-JJ au format JJ/MM/AAAA
+function formaterFr(iso: string): string {
+  const [a, m, j] = iso.split('-');
+  return `${j}/${m}/${a}`;
+}
 
 @Component({
   selector: 'app-formulaire',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, FormsModule],
   templateUrl: './formulaire.component.html',
   styleUrl: './formulaire.component.scss'
 })
@@ -37,6 +48,10 @@ export class FormulaireComponent implements OnInit {
   message = '';
   messageType: 'succes' | 'erreur' | '' = '';
   enCours = false;
+
+  // Période de travail, choisie par l'utilisateur
+  dateDebut = '';
+  dateFin = '';
 
   labels = [
     { cle: 'numeroOrdre', label: "N° d'ordre", obligatoire: false, numerique: false },
@@ -112,17 +127,49 @@ export class FormulaireComponent implements OnInit {
     }
   ];
 
-  // Au démarrage : on restaure le brouillon, puis on le sauvegarde à chaque changement
   ngOnInit(): void {
     this.restaurerBrouillon();
     this.tableaux.forEach((t) => t.lignes.valueChanges.subscribe(() => this.sauvegarderBrouillon()));
   }
 
-  private sauvegarderBrouillon(): void {
-    const donnees = this.tableaux.map((t) => ({
-      section: t.section,
-      lignes: t.lignes.getRawValue()
-    }));
+  // En-tête d'une colonne : la date du jour si la période est choisie, sinon « Jour n »
+  libelleColonne(champ: { cle: string; label: string }): string {
+    const correspondance = /^d(\d)$/.exec(champ.cle);
+    if (!correspondance || !this.dateDebut) {
+      return champ.label;
+    }
+    const index = Number(correspondance[1]);
+    const date = ajouterJours(this.dateDebut, index);
+    if (this.dateFin && date > this.dateFin) {
+      return '—';
+    }
+    return formaterFr(date);
+  }
+
+  // Vérifie la période avant l'envoi : renvoie un message d'erreur, ou null si elle est correcte
+  verifierPeriode(): string | null {
+    if (!this.dateDebut || !this.dateFin) {
+      return 'Choisis la date de début et la date de fin.';
+    }
+    if (this.dateFin < this.dateDebut) {
+      return 'La date de fin doit être après la date de début.';
+    }
+    const jours = (Date.parse(this.dateFin) - Date.parse(this.dateDebut)) / 86400000;
+    if (jours > 6) {
+      return 'Une période ne peut pas dépasser 7 jours.';
+    }
+    return null;
+  }
+
+  sauvegarderBrouillon(): void {
+    const donnees = {
+      dateDebut: this.dateDebut,
+      dateFin: this.dateFin,
+      tableaux: this.tableaux.map((t) => ({
+        section: t.section,
+        lignes: t.lignes.getRawValue()
+      }))
+    };
     localStorage.setItem(CLE_BROUILLON, JSON.stringify(donnees));
   }
 
@@ -132,9 +179,17 @@ export class FormulaireComponent implements OnInit {
       return;
     }
     try {
-      const donnees: { section: string; lignes: Record<string, unknown>[] }[] = JSON.parse(brut);
+      const donnees: {
+        dateDebut?: string;
+        dateFin?: string;
+        tableaux?: { section: string; lignes: Record<string, unknown>[] }[];
+      } = JSON.parse(brut);
+
+      this.dateDebut = donnees.dateDebut ?? '';
+      this.dateFin = donnees.dateFin ?? '';
+
       for (const t of this.tableaux) {
-        const sauve = donnees.find((d) => d.section === t.section);
+        const sauve = (donnees.tableaux ?? []).find((d) => d.section === t.section);
         if (!sauve || !sauve.lignes?.length) {
           continue;
         }
@@ -151,9 +206,10 @@ export class FormulaireComponent implements OnInit {
     }
   }
 
-  // Vide tout le formulaire et supprime le brouillon
   viderBrouillon(): void {
     this.tableaux.forEach((t) => this.reinitialiser(t));
+    this.dateDebut = '';
+    this.dateFin = '';
     localStorage.removeItem(CLE_BROUILLON);
   }
 
@@ -235,8 +291,15 @@ export class FormulaireComponent implements OnInit {
   enregistrer(): void {
     this.message = '';
     this.messageType = '';
-    const erreurs: string[] = [];
 
+    const erreurPeriode = this.verifierPeriode();
+    if (erreurPeriode) {
+      this.messageType = 'erreur';
+      this.message = erreurPeriode;
+      return;
+    }
+
+    const erreurs: string[] = [];
     const tableauxAEnvoyer = this.tableaux.map((t) => {
       const lignesRemplies: FormGroup[] = [];
       t.lignes.controls.forEach((ligne, index) => {
@@ -272,16 +335,20 @@ export class FormulaireComponent implements OnInit {
     this.message = 'Envoi en cours...';
 
     this.http
-      .post<{ succes?: boolean; lignesEnregistrees?: number; erreur?: string }>(URL_ENREGISTREMENT, {
-        tableaux: tableauxAEnvoyer
-      }, { headers: enTetes() })
+      .post<{ succes?: boolean; lignesEnregistrees?: number; erreur?: string }>(
+        URL_ENREGISTREMENT,
+        { dateDebut: this.dateDebut, dateFin: this.dateFin, tableaux: tableauxAEnvoyer },
+        { headers: enTetes() }
+      )
       .subscribe({
         next: () => {
           this.enCours = false;
           this.messageType = 'succes';
           this.message = 'Enregistrement réussi';
-          // Formulaire vidé, puis brouillon supprimé (dans cet ordre)
+          // Formulaire vidé, période effacée, puis brouillon supprimé (dans cet ordre)
           this.tableaux.forEach((t) => this.reinitialiser(t));
+          this.dateDebut = '';
+          this.dateFin = '';
           localStorage.removeItem(CLE_BROUILLON);
           this.stats.notifier();
         },

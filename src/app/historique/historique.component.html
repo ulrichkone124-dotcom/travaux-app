@@ -88,9 +88,11 @@
             <span class="rang">{{ enRecherche ? n + 1 : debut + n }}</span>
             <div class="infos">
               <strong>{{ formaterDate(e.date) }}</strong>
-              <span>{{ e.nombreLignes }} ligne(s)</span>
+              <span>{{ periodeTexte(e) }} · {{ e.nombreLignes }} ligne(s)</span>
             </div>
-            <button type="button" class="btn-supp" (click)="supprimerEnregistrement(e.date)">Supprimer</button>
+            @if (e.archive) {
+              <span class="badge-archive">Archivé</span>
+            }
           </header>
 
           <div class="corps">
@@ -104,13 +106,9 @@
                     <th>Désignation des travaux</th>
                     <th>Unité</th>
                     <th>Zones d'intervention (PK, localité)</th>
-                    <th class="droite">Jour 1</th>
-                    <th class="droite">Jour 2</th>
-                    <th class="droite">Jour 3</th>
-                    <th class="droite">Jour 4</th>
-                    <th class="droite">Jour 5</th>
-                    <th class="droite">Jour 6</th>
-                    <th class="droite">Jour 7</th>
+                    @for (i of JOURS; track i) {
+                      <th class="droite">{{ libelleJour(e, i) }}</th>
+                    }
                     <th class="droite">Quantités réalisées</th>
                     <th class="droite">Nbre jours de travail</th>
                     <th>Action</th>
@@ -133,7 +131,11 @@
                       <td class="droite gras">{{ l.quantite_realisee | number:'1.0-2' }}</td>
                       <td class="droite">{{ l.nbre_jours }}</td>
                       <td>
-                        <button type="button" class="btn-mod" (click)="ouvrirModification(l)">Modifier</button>
+                        @if (!e.archive) {
+                          <button type="button" class="btn-archiver" (click)="demanderArchivage(e.date)">Archiver</button>
+                        } @else {
+                          <span class="texte-archive">Archivé</span>
+                        }
                       </td>
                     </tr>
                   }
@@ -155,37 +157,14 @@
   }
 </div>
 
-<!-- Fenêtre de modification d'une ligne -->
-@if (ligneEnEdition) {
-  <div class="fond-modal" (click)="fermerModification()">
-    <div class="modal" (click)="$event.stopPropagation()">
-      <h2>Modifier la ligne</h2>
-      <p class="sous-modal">{{ ligneEnEdition.designation }}</p>
-
-      <div class="grille-modal">
-        <label class="champ">
-          <span>Zone</span>
-          <input type="text" [(ngModel)]="edition.zone" />
-        </label>
-
-        @for (j of edition.jours; track $index; let i = $index) {
-          <label class="champ">
-            <span>Jour {{ i + 1 }}</span>
-            <input type="number" min="0" [(ngModel)]="edition.jours[i]" />
-          </label>
-        }
-
-        <label class="champ">
-          <span>Nbre jours de travail</span>
-          <input type="number" min="0" [(ngModel)]="edition.nbre_jours" />
-        </label>
-      </div>
-
-      <p class="note-modal">La quantité réalisée se recalcule automatiquement à partir des jours.</p>
-
+<!-- Question Oui / Non avant l'archivage -->
+@if (confirmation) {
+  <div class="fond-modal">
+    <div class="fenetre-confirmation" role="dialog" aria-modal="true">
+      <p class="question">{{ confirmation.message }}</p>
       <div class="actions-modal">
-        <button type="button" class="btn-page" (click)="fermerModification()">Annuler</button>
-        <button type="button" class="btn-enregistrer" (click)="enregistrerModification()">Enregistrer</button>
+        <button type="button" class="btn-non" (click)="repondre(false)">Non</button>
+        <button type="button" class="btn-oui" (click)="repondre(true)">Oui</button>
       </div>
     </div>
   </div>

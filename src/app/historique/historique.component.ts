@@ -23,6 +23,9 @@ interface LigneHistorique {
   quantite_realisee: string | null;
   nbre_jours: number | null;
   date_creation: string;
+  date_debut: string | null;
+  date_fin: string | null;
+  archive: string | number;
 }
 
 interface GroupeSection {
@@ -34,13 +37,14 @@ interface Enregistrement {
   date: string;
   groupes: GroupeSection[];
   nombreLignes: number;
+  debut: string | null;
+  fin: string | null;
+  archive: boolean;
 }
 
-// Valeurs modifiables d'une ligne dans la fenêtre de modification
-interface Edition {
-  zone: string;
-  jours: (number | null)[];
-  nbre_jours: number | null;
+interface Confirmation {
+  action: 'archiver';
+  message: string;
 }
 
 const SECTIONS = [
@@ -50,8 +54,19 @@ const SECTIONS = [
 ];
 
 const URL_LISTE = '/travaux/lister.php';
-const URL_MODIFIER = '/travaux/modifier.php';
-const URL_SUPPRIMER = '/travaux/supprimer.php';
+const URL_ARCHIVER = '/travaux/archiver.php';
+
+// Ajoute n jours à une date au format AAAA-MM-JJ
+function ajouterJours(iso: string, n: number): string {
+  const [a, m, j] = iso.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, j + n)).toISOString().slice(0, 10);
+}
+
+// Affiche une date AAAA-MM-JJ au format JJ/MM/AAAA
+function formaterFr(iso: string): string {
+  const [a, m, j] = iso.split('-');
+  return `${j}/${m}/${a}`;
+}
 
 @Component({
   selector: 'app-historique',
@@ -77,10 +92,10 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
   debut = 1;
   ordre: 'recents' | 'anciens' = 'recents';
   readonly RACCOURCIS = [5, 10, 20];
+  readonly JOURS = [0, 1, 2, 3, 4, 5, 6];
 
-  // Fenêtre de modification
-  ligneEnEdition: LigneHistorique | null = null;
-  edition: Edition = { zone: '', jours: [], nbre_jours: null };
+  confirmation: Confirmation | null = null;
+  private dateAArchiver: string | null = null;
 
   ngOnInit(): void {
     this.charger();
@@ -146,6 +161,9 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
     const liste: Enregistrement[] = [...parDate.entries()].map(([date, lignesDuMeme]) => ({
       date,
       nombreLignes: lignesDuMeme.length,
+      debut: lignesDuMeme[0].date_debut ?? null,
+      fin: lignesDuMeme[0].date_fin ?? null,
+      archive: lignesDuMeme.every((l) => String(l.archive) === '1'),
       groupes: SECTIONS.map((s) => ({
         nom: s.nom,
         lignes: lignesDuMeme
@@ -213,56 +231,71 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Ouvre la fenêtre de modification avec les valeurs actuelles de la ligne
-  ouvrirModification(ligne: LigneHistorique): void {
-    this.erreurAction = '';
-    this.ligneEnEdition = ligne;
-    this.edition = {
-      zone: ligne.zone,
-      jours: [ligne.jour1, ligne.jour2, ligne.jour3, ligne.jour4, ligne.jour5, ligne.jour6, ligne.jour7]
-        .map((v) => (v === null ? null : Number(v))),
-      nbre_jours: ligne.nbre_jours
+  // Texte de la période d'un enregistrement
+  periodeTexte(e: Enregistrement): string {
+    if (!e.debut || !e.fin) {
+      return 'Période non renseignée';
+    }
+    return `Du ${formaterFr(e.debut)} au ${formaterFr(e.fin)}`;
+  }
+
+  // En-tête d'une colonne jour : la date si la période est connue, sinon « Jour n »
+  libelleJour(e: Enregistrement, i: number): string {
+    if (!e.debut) {
+      return `Jour ${i + 1}`;
+    }
+    const date = ajouterJours(e.debut, i);
+    if (e.fin && date > e.fin) {
+      return '—';
+    }
+    return formaterFr(date);
+  }
+
+  demanderArchivage(date: string): void {
+    this.dateAArchiver = date;
+    this.confirmation = {
+      action: 'archiver',
+      message: 'Voulez-vous vraiment archiver cet enregistrement ?'
     };
   }
 
-  fermerModification(): void {
-    this.ligneEnEdition = null;
-  }
-
-  enregistrerModification(): void {
-    if (!this.ligneEnEdition) {
+  repondre(oui: boolean): void {
+    this.confirmation = null;
+    if (!oui) {
+      this.dateAArchiver = null;
       return;
     }
-    const corps: Record<string, unknown> = {
-      id: this.ligneEnEdition.id,
-      zone: this.edition.zone,
-      nbre_jours: this.edition.nbre_jours
-    };
-    this.edition.jours.forEach((v, i) => (corps['jour' + (i + 1)] = v));
+    if (this.dateAArchiver) {
+      this.envoyerArchivage(this.dateAArchiver);
+    }
+    this.dateAArchiver = null;
+  }
 
-    this.http.post(URL_MODIFIER, corps, { headers: enTetes() }).subscribe({
+  private envoyerArchivage(date: string): void {
+    this.erreurAction = '';
+    this.http.post(URL_ARCHIVER, { date }, { headers: enTetes(), responseType: 'text' }).subscribe({
       next: () => {
-        this.fermerModification();
+        // Rechargement : l'enregistrement reste visible, marqué Archivé, et ne compte plus dans l'accueil
+        this.charger();
         this.statsService.notifier();
       },
       error: (err) => {
-        this.erreurAction = 'Modification non effectuée : ' + (err.error?.erreur ?? `statut ${err.status}`);
+        this.erreurAction = 'Archivage non effectué : ' + this.messageErreur(err);
       }
     });
   }
 
-  // Supprime un enregistrement complet (toutes ses lignes), après confirmation
-  supprimerEnregistrement(date: string): void {
-    if (!window.confirm('Supprimer cet enregistrement complet ? Cette action est définitive.')) {
-      return;
-    }
-    this.erreurAction = '';
-    this.http.post(URL_SUPPRIMER, { date }, { headers: enTetes() }).subscribe({
-      next: () => this.statsService.notifier(),
-      error: (err) => {
-        this.erreurAction = 'Suppression non effectuée : ' + (err.error?.erreur ?? `statut ${err.status}`);
+  private messageErreur(err: { status: number; error: unknown }): string {
+    try {
+      const texte = typeof err.error === 'string' ? err.error : JSON.stringify(err.error);
+      const json = JSON.parse(texte);
+      if (json?.erreur) {
+        return json.erreur;
       }
-    });
+    } catch {
+      // Réponse qui n'est pas du JSON : on affiche le code HTTP
+    }
+    return `statut ${err.status}`;
   }
 
   nomSection(section: string): string {
