@@ -97,9 +97,9 @@
 
           <div class="corps">
             @for (g of e.groupes; track g.nom) {
-              <h3 class="titre-section">{{ g.nom }}</h3>
+              <h3 class="bandeau-section bandeau-{{ g.code }}">{{ g.nom }}</h3>
 
-              <table>
+              <table class="tableau-section tableau-{{ g.code }}">
                 <thead>
                   <tr>
                     <th>N°</th>

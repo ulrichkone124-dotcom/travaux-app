@@ -29,6 +29,7 @@ interface LigneHistorique {
 }
 
 interface GroupeSection {
+  code: string;
   nom: string;
   lignes: LigneHistorique[];
 }
@@ -165,6 +166,7 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
       fin: lignesDuMeme[0].date_fin ?? null,
       archive: lignesDuMeme.every((l) => String(l.archive) === '1'),
       groupes: SECTIONS.map((s) => ({
+        code: s.code,
         nom: s.nom,
         lignes: lignesDuMeme
           .filter((l) => l.section === s.code)

@@ -456,3 +456,54 @@ td.designation {
   background: #cbd5e1;
   border-radius: 6px;
 }
+
+
+// Couleurs par section : chaque section se reconnaît d'un coup d'œil
+.bandeau-section {
+  margin: 0.7rem 0 0.35rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.bandeau-principales {
+  background: #0a2540;
+}
+
+.bandeau-secondaires {
+  background: #f57c00;
+}
+
+.bandeau-ressources {
+  background: #1b7f79;
+}
+
+table.tableau-section {
+  border-left: 5px solid #0a2540;
+}
+
+table.tableau-principales {
+  border-left-color: #0a2540;
+}
+
+table.tableau-secondaires {
+  border-left-color: #f57c00;
+}
+
+table.tableau-ressources {
+  border-left-color: #1b7f79;
+}
+
+table.tableau-principales th {
+  background: #eaf0f8;
+}
+
+table.tableau-secondaires th {
+  background: #fff1e0;
+}
+
+table.tableau-ressources th {
+  background: #e3f3f1;
+}
