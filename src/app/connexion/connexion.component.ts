@@ -14,20 +14,31 @@ export class ConnexionComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
 
-  readonly DOMAINE = DOMAINE;
-
   modeCreation = false;
-  nom = '';
+  identifiant = '';
   motDePasse = '';
   confirmation = '';
   erreur = '';
   succes = '';
   enCours = false;
 
-  // Identifiant complet : le nom suivi de @ageroute.ci (si l'utilisateur n'a pas écrit une adresse complète)
+  // Quand on quitte le champ avec seulement le nom, on ajoute @ageroute.ci
+  completerDomaine(): void {
+    const valeur = this.identifiant.trim();
+    if (valeur && !valeur.includes('@')) {
+      this.identifiant = valeur + DOMAINE;
+    }
+  }
+
+  // Identifiant complet pour la connexion
   identifiantComplet(): string {
-    const n = this.nom.trim().toLowerCase();
-    return n.includes('@') ? n : n + DOMAINE;
+    const valeur = this.identifiant.trim().toLowerCase();
+    return valeur.includes('@') ? valeur : valeur + DOMAINE;
+  }
+
+  // Nom seul pour la création de compte (le domaine est ajouté par le serveur)
+  nomPourCreation(): string {
+    return this.identifiant.trim().toLowerCase().replace(/@ageroute\.ci$/, '');
   }
 
   basculer(): void {
@@ -39,6 +50,7 @@ export class ConnexionComponent {
   }
 
   valider(): void {
+    this.completerDomaine();
     if (this.modeCreation) {
       this.creerCompte();
     } else {
@@ -47,8 +59,8 @@ export class ConnexionComponent {
   }
 
   seConnecter(): void {
-    if (!this.nom.trim() || !this.motDePasse) {
-      this.erreur = 'Saisis ton nom et ton mot de passe.';
+    if (!this.identifiant.trim() || !this.motDePasse) {
+      this.erreur = 'Saisis ton identifiant et ton mot de passe.';
       return;
     }
     this.enCours = true;
@@ -75,13 +87,9 @@ export class ConnexionComponent {
   }
 
   creerCompte(): void {
-    const nom = this.nom.trim().toLowerCase();
+    const nom = this.nomPourCreation();
     if (!nom) {
-      this.erreur = 'Saisis ton nom.';
-      return;
-    }
-    if (nom.includes('@')) {
-      this.erreur = 'Écris seulement le nom, sans @ageroute.ci : il est ajouté automatiquement.';
+      this.erreur = 'Saisis ton nom, par exemple : paul';
       return;
     }
     if (this.motDePasse.length < 8) {
@@ -98,6 +106,7 @@ export class ConnexionComponent {
       next: (identifiant) => {
         this.enCours = false;
         this.succes = `Compte ${identifiant} créé. Tu peux maintenant te connecter.`;
+        this.identifiant = identifiant;
         this.modeCreation = false;
         this.motDePasse = '';
         this.confirmation = '';

@@ -65,7 +65,8 @@ h1 {
   color: $bleu;
 }
 
-.champ > input {
+.champ > input,
+.champ input {
   padding: 0.6rem 0.8rem;
   border: 1px solid $bordure;
   border-radius: 10px;

@@ -6,10 +6,13 @@
 
     <label class="champ">
       <span>Identifiant</span>
-      <div class="saisie-domaine">
-        <input type="text" [(ngModel)]="nom" placeholder="exemple" autocomplete="username" (keydown.enter)="valider()" />
-        <span class="domaine">{{ DOMAINE }}</span>
-      </div>
+      <input
+        type="text"
+        [(ngModel)]="identifiant"
+        placeholder="exemple@ageroute.ci"
+        autocomplete="username"
+        (blur)="completerDomaine()"
+        (keydown.enter)="valider()" />
     </label>
 
     <label class="champ">
