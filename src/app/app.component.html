@@ -58,10 +58,21 @@
     @if (auth.connecte) {
       <header class="profil">
         <i class="bi bi-person-circle"></i>
-        <div class="identite">
-          <strong>{{ nomAffiche }}</strong>
-          <small>{{ auth.utilisateur }}</small>
-        </div>
+        @if (!editionNom) {
+          <button type="button" class="identite" (click)="ouvrirEdition()" title="Cliquer pour modifier votre nom">
+            <strong>{{ nomAffiche }}</strong>
+            <small>{{ auth.utilisateur }}</small>
+          </button>
+        } @else {
+          <input
+            type="text"
+            class="saisie-nom"
+            maxlength="60"
+            [(ngModel)]="saisieNom"
+            (keydown.enter)="validerNom()"
+            (keydown.escape)="annulerEdition()"
+            (blur)="validerNom()" />
+        }
       </header>
     }
 

@@ -6,9 +6,16 @@ const URL_SESSION = '/travaux/session.php';
 const URL_CONNEXION = '/travaux/connexion.php';
 const URL_DECONNEXION = '/travaux/deconnexion.php';
 const URL_CREER_COMPTE = '/travaux/creer_compte.php';
+const URL_MODIFIER_PROFIL = '/travaux/modifier_profil.php';
 
 // Domaine obligatoire pour tous les identifiants
 export const DOMAINE = '@ageroute.ci';
+
+interface ReponseSession {
+  connecte: boolean;
+  utilisateur?: string;
+  nomAffiche?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -16,12 +23,14 @@ export class AuthService {
 
   connecte = false;
   utilisateur = '';
+  // Nom choisi par l'utilisateur dans son profil (peut être vide)
+  nomAffiche = '';
 
   // Demande au serveur si la session est ouverte
   verifier(): Observable<boolean> {
-    return this.http.get<{ connecte: boolean; utilisateur?: string }>(URL_SESSION).pipe(
+    return this.http.get<ReponseSession>(URL_SESSION).pipe(
       map((r) => {
-        this.enregistrer(r.connecte, r.utilisateur);
+        this.enregistrer(r.connecte, r.utilisateur, r.nomAffiche);
         return r.connecte;
       }),
       catchError(() => {
@@ -33,10 +42,10 @@ export class AuthService {
 
   connexion(identifiant: string, motDePasse: string): Observable<boolean> {
     return this.http
-      .post<{ succes: boolean; utilisateur?: string }>(URL_CONNEXION, { identifiant, motDePasse })
+      .post<ReponseSession & { succes: boolean }>(URL_CONNEXION, { identifiant, motDePasse })
       .pipe(
         map((r) => {
-          this.enregistrer(r.succes, r.utilisateur);
+          this.enregistrer(r.succes, r.utilisateur, r.nomAffiche);
           return r.succes;
         })
       );
@@ -49,14 +58,24 @@ export class AuthService {
       .pipe(map((r) => r.identifiant));
   }
 
+  // Modifie le nom affiché dans le profil
+  modifierNom(nomAffiche: string): Observable<void> {
+    return this.http
+      .post<{ succes: boolean; nomAffiche: string }>(URL_MODIFIER_PROFIL, { nomAffiche })
+      .pipe(map((r) => {
+        this.nomAffiche = r.nomAffiche;
+      }));
+  }
+
   deconnexion(): Observable<void> {
     return this.http.post(URL_DECONNEXION, {}).pipe(
       map(() => this.enregistrer(false))
     );
   }
 
-  private enregistrer(connecte: boolean, utilisateur = ''): void {
+  private enregistrer(connecte: boolean, utilisateur = '', nomAffiche = ''): void {
     this.connecte = connecte;
     this.utilisateur = utilisateur;
+    this.nomAffiche = nomAffiche;
   }
 }

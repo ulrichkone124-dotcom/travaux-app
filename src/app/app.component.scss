@@ -273,3 +273,36 @@ $fond: #f4f7fb;
   color: #ffffff;
   white-space: nowrap;
 }
+
+// Nom du profil : bouton cliquable, et champ de saisie quand on le modifie
+.identite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.identite:hover strong {
+  text-decoration: underline;
+}
+
+.saisie-nom {
+  width: 150px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.saisie-nom:focus {
+  outline: none;
+  border-color: #f57c00;
+}
