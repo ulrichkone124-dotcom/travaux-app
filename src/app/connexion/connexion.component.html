@@ -1,7 +1,4 @@
 <div class="scene">
-  <span class="halo h1"></span>
-  <span class="halo h2"></span>
-  <span class="halo h3"></span>
 
   <main class="verre">
     <img src="logo.png" alt="Logo de l'entreprise" class="logo">
@@ -82,9 +79,6 @@
     }
 
     <button type="button" class="bouton" [disabled]="enCours || (modeCreation && !formulaireCreationValide)" (click)="valider()">
-      @if (enCours) {
-        <span class="roue"></span>
-      }
       {{ libelleBouton }}
     </button>
   </main>
