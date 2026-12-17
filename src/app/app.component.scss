@@ -238,3 +238,22 @@ $fond: #f4f7fb;
 .bouton-deconnexion {
   gap: 0.75rem;
 }
+
+// Profil en bleu, comme la barre latérale
+.profil {
+  background: #0a2540;
+  border-color: #0a2540;
+  box-shadow: 0 4px 12px rgba(10, 37, 64, 0.25);
+}
+
+.profil .bi-person-circle {
+  color: #ffffff;
+}
+
+.identite strong {
+  color: #ffffff;
+}
+
+.identite small {
+  color: rgba(255, 255, 255, 0.75);
+}
