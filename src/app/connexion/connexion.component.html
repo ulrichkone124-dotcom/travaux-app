@@ -1,45 +1,91 @@
-<div class="fond">
-  <div class="carte">
+<div class="scene">
+  <span class="halo h1"></span>
+  <span class="halo h2"></span>
+  <span class="halo h3"></span>
+
+  <main class="verre">
     <img src="logo.png" alt="Logo de l'entreprise" class="logo">
-    <h1>{{ modeCreation ? 'Créer un compte' : 'Connexion' }}</h1>
+    <h1>{{ modeCreation ? 'Créer un compte' : 'Bienvenue' }}</h1>
     <p class="sous-titre">Application de suivi des travaux</p>
+
+    <div class="onglets" role="tablist">
+      <span class="curseur" [class.droite]="modeCreation"></span>
+      <button type="button" role="tab" [class.actif]="!modeCreation" (click)="choisirMode(false)">Connexion</button>
+      <button type="button" role="tab" [class.actif]="modeCreation" (click)="choisirMode(true)">Créer un compte</button>
+    </div>
 
     <label class="champ">
       <span>Identifiant</span>
-      <input
-        type="text"
-        [(ngModel)]="identifiant"
-        placeholder="exemple@ageroute.ci"
-        autocomplete="username"
-        (blur)="completerDomaine()"
-        (keydown.enter)="valider()" />
+      <div class="zone">
+        <svg class="pic" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0"/></svg>
+        <input
+          type="text"
+          [(ngModel)]="identifiant"
+          placeholder="exemple@ageroute.ci"
+          autocomplete="username"
+          (keydown.enter)="valider()" />
+      </div>
     </label>
 
+    @if (modeCreation) {
+      <ul class="regles">
+        <li [class.ok]="regleNomIdentifiant">
+          <span class="etat">{{ regleNomIdentifiant ? '→' : '×' }}</span>
+          Identifiant : nom suivi de @ageroute.ci (2 à 40 lettres, chiffres, point, tiret ou _)
+        </li>
+      </ul>
+    }
+
     <label class="champ">
-      <span>Mot de passe{{ modeCreation ? ' (8 caractères minimum)' : '' }}</span>
-      <input type="password" [(ngModel)]="motDePasse" autocomplete="current-password" (keydown.enter)="valider()" />
+      <span>Mot de passe</span>
+      <div class="zone">
+        <svg class="pic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <input
+          [type]="afficherMotDePasse ? 'text' : 'password'"
+          [(ngModel)]="motDePasse"
+          [attr.autocomplete]="modeCreation ? 'new-password' : 'current-password'"
+          (keydown.enter)="valider()" />
+        <button type="button" class="oeil" (click)="afficherMotDePasse = !afficherMotDePasse"
+                [attr.aria-label]="afficherMotDePasse ? 'Masquer' : 'Afficher'">
+          {{ afficherMotDePasse ? 'Masquer' : 'Voir' }}
+        </button>
+      </div>
     </label>
 
     @if (modeCreation) {
       <label class="champ">
         <span>Confirmer le mot de passe</span>
-        <input type="password" [(ngModel)]="confirmation" autocomplete="new-password" (keydown.enter)="valider()" />
+        <div class="zone">
+          <svg class="pic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <input
+            [type]="afficherMotDePasse ? 'text' : 'password'"
+            [(ngModel)]="confirmation"
+            autocomplete="new-password"
+            (keydown.enter)="valider()" />
+        </div>
       </label>
+
+      <ul class="regles">
+        <li [class.ok]="regleLongueur"><span class="etat">{{ regleLongueur ? '→' : '×' }}</span>Au moins 8 caractères</li>
+        <li [class.ok]="regleMajuscule"><span class="etat">{{ regleMajuscule ? '→' : '×' }}</span>Une lettre majuscule (A à Z)</li>
+        <li [class.ok]="regleMinuscule"><span class="etat">{{ regleMinuscule ? '→' : '×' }}</span>Une lettre minuscule (a à z)</li>
+        <li [class.ok]="regleChiffre"><span class="etat">{{ regleChiffre ? '→' : '×' }}</span>Un chiffre (0 à 9)</li>
+        <li [class.ok]="regleConfirmation"><span class="etat">{{ regleConfirmation ? '→' : '×' }}</span>Les deux mots de passe sont identiques</li>
+      </ul>
     }
 
     @if (erreur) {
-      <div class="erreur">{{ erreur }}</div>
+      <div class="bandeau erreur">{{ erreur }}</div>
     }
     @if (succes) {
-      <div class="succes">{{ succes }}</div>
+      <div class="bandeau succes">{{ succes }}</div>
     }
 
-    <button type="button" class="bouton" [disabled]="enCours" (click)="valider()">
-      {{ enCours ? 'Patiente...' : (modeCreation ? 'Créer le compte' : 'Se connecter') }}
+    <button type="button" class="bouton" [disabled]="enCours || (modeCreation && !formulaireCreationValide)" (click)="valider()">
+      @if (enCours) {
+        <span class="roue"></span>
+      }
+      {{ libelleBouton }}
     </button>
-
-    <button type="button" class="lien" (click)="basculer()">
-      {{ modeCreation ? "J'ai déjà un compte : me connecter" : "Pas encore de compte ? Créer un compte" }}
-    </button>
-  </div>
+  </main>
 </div>

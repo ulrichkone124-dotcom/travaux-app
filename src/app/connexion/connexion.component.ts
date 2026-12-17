@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { AuthService, DOMAINE } from '../services/auth.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-connexion',
@@ -18,31 +18,54 @@ export class ConnexionComponent {
   identifiant = '';
   motDePasse = '';
   confirmation = '';
+  afficherMotDePasse = false;
   erreur = '';
   succes = '';
   enCours = false;
 
-  // Quand on quitte le champ avec seulement le nom, on ajoute @ageroute.ci
-  completerDomaine(): void {
-    const valeur = this.identifiant.trim();
-    if (valeur && !valeur.includes('@')) {
-      this.identifiant = valeur + DOMAINE;
+  // ----- Règles de l'identifiant -----
+  get identifiantNormalise(): string {
+    return this.identifiant.trim().toLowerCase();
+  }
+  get regleDomaine(): boolean {
+    return /@ageroute\.ci$/.test(this.identifiantNormalise);
+  }
+  get regleNomIdentifiant(): boolean {
+    return /^[a-z0-9._-]{2,40}@ageroute\.ci$/.test(this.identifiantNormalise);
+  }
+
+  // ----- Règles du mot de passe -----
+  get regleLongueur(): boolean {
+    return this.motDePasse.length >= 8;
+  }
+  get regleMajuscule(): boolean {
+    return /[A-Z]/.test(this.motDePasse);
+  }
+  get regleMinuscule(): boolean {
+    return /[a-z]/.test(this.motDePasse);
+  }
+  get regleChiffre(): boolean {
+    return /\d/.test(this.motDePasse);
+  }
+  get regleConfirmation(): boolean {
+    return this.confirmation.length > 0 && this.confirmation === this.motDePasse;
+  }
+
+  // Création possible seulement quand toutes les règles sont respectées
+  get formulaireCreationValide(): boolean {
+    return this.regleNomIdentifiant && this.regleLongueur && this.regleMajuscule
+      && this.regleMinuscule && this.regleChiffre && this.regleConfirmation;
+  }
+
+  get libelleBouton(): string {
+    if (this.enCours) {
+      return this.modeCreation ? 'Création en cours' : 'Connexion en cours';
     }
+    return this.modeCreation ? 'Créer mon compte' : 'Se connecter';
   }
 
-  // Identifiant complet pour la connexion
-  identifiantComplet(): string {
-    const valeur = this.identifiant.trim().toLowerCase();
-    return valeur.includes('@') ? valeur : valeur + DOMAINE;
-  }
-
-  // Nom seul pour la création de compte (le domaine est ajouté par le serveur)
-  nomPourCreation(): string {
-    return this.identifiant.trim().toLowerCase().replace(/@ageroute\.ci$/, '');
-  }
-
-  basculer(): void {
-    this.modeCreation = !this.modeCreation;
+  choisirMode(creation: boolean): void {
+    this.modeCreation = creation;
     this.erreur = '';
     this.succes = '';
     this.motDePasse = '';
@@ -50,7 +73,6 @@ export class ConnexionComponent {
   }
 
   valider(): void {
-    this.completerDomaine();
     if (this.modeCreation) {
       this.creerCompte();
     } else {
@@ -59,14 +81,14 @@ export class ConnexionComponent {
   }
 
   seConnecter(): void {
-    if (!this.identifiant.trim() || !this.motDePasse) {
+    if (!this.identifiantNormalise || !this.motDePasse) {
       this.erreur = 'Saisis ton identifiant et ton mot de passe.';
       return;
     }
     this.enCours = true;
     this.erreur = '';
     this.succes = '';
-    this.auth.connexion(this.identifiantComplet(), this.motDePasse).subscribe({
+    this.auth.connexion(this.identifiantNormalise, this.motDePasse).subscribe({
       next: (ok) => {
         this.enCours = false;
         if (ok) {
@@ -87,29 +109,18 @@ export class ConnexionComponent {
   }
 
   creerCompte(): void {
-    const nom = this.nomPourCreation();
-    if (!nom) {
-      this.erreur = 'Saisis ton nom, par exemple : paul';
-      return;
-    }
-    if (this.motDePasse.length < 8) {
-      this.erreur = 'Le mot de passe doit contenir au moins 8 caractères.';
-      return;
-    }
-    if (this.motDePasse !== this.confirmation) {
-      this.erreur = 'Les deux mots de passe ne sont pas identiques.';
+    if (!this.formulaireCreationValide) {
+      this.erreur = 'Respecte toutes les règles indiquées avant de créer le compte.';
       return;
     }
     this.enCours = true;
     this.erreur = '';
-    this.auth.creerCompte(nom, this.motDePasse).subscribe({
+    this.auth.creerCompte(this.identifiantNormalise, this.motDePasse).subscribe({
       next: (identifiant) => {
         this.enCours = false;
-        this.succes = `Compte ${identifiant} créé. Tu peux maintenant te connecter.`;
+        this.succes = `Compte ${identifiant} créé. Connecte-toi maintenant.`;
         this.identifiant = identifiant;
-        this.modeCreation = false;
-        this.motDePasse = '';
-        this.confirmation = '';
+        this.choisirMode(false);
       },
       error: (err) => {
         this.enCours = false;

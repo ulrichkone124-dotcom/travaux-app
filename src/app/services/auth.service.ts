@@ -5,8 +5,9 @@ import { Observable, catchError, map, of } from 'rxjs';
 const URL_SESSION = '/travaux/session.php';
 const URL_CONNEXION = '/travaux/connexion.php';
 const URL_DECONNEXION = '/travaux/deconnexion.php';
+const URL_CREER_COMPTE = '/travaux/creer_compte.php';
 
-// Domaine ajouté automatiquement aux identifiants
+// Domaine obligatoire pour tous les identifiants
 export const DOMAINE = '@ageroute.ci';
 
 @Injectable({ providedIn: 'root' })
@@ -41,17 +42,17 @@ export class AuthService {
       );
   }
 
+  // Crée un compte : renvoie l'identifiant enregistré
+  creerCompte(identifiant: string, motDePasse: string): Observable<string> {
+    return this.http
+      .post<{ succes: boolean; identifiant: string }>(URL_CREER_COMPTE, { identifiant, motDePasse })
+      .pipe(map((r) => r.identifiant));
+  }
+
   deconnexion(): Observable<void> {
     return this.http.post(URL_DECONNEXION, {}).pipe(
       map(() => this.enregistrer(false))
     );
-  }
-
-  // Crée un compte : renvoie l'identifiant complet (nom@ageroute.ci)
-  creerCompte(nom: string, motDePasse: string): Observable<string> {
-    return this.http
-      .post<{ succes: boolean; identifiant: string }>('/travaux/creer_compte.php', { nom, motDePasse })
-      .pipe(map((r) => r.identifiant));
   }
 
   private enregistrer(connecte: boolean, utilisateur = ''): void {
