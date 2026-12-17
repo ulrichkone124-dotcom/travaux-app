@@ -257,3 +257,19 @@ $fond: #f4f7fb;
 .identite small {
   color: rgba(255, 255, 255, 0.75);
 }
+
+// Logo et nom de l'entreprise, côte à côte, en grand
+.entreprise {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0 0.5rem;
+}
+
+.nom-entreprise {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  white-space: nowrap;
+}
