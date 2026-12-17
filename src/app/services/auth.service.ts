@@ -6,6 +6,9 @@ const URL_SESSION = '/travaux/session.php';
 const URL_CONNEXION = '/travaux/connexion.php';
 const URL_DECONNEXION = '/travaux/deconnexion.php';
 
+// Domaine ajouté automatiquement aux identifiants
+export const DOMAINE = '@ageroute.ci';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
@@ -42,6 +45,13 @@ export class AuthService {
     return this.http.post(URL_DECONNEXION, {}).pipe(
       map(() => this.enregistrer(false))
     );
+  }
+
+  // Crée un compte : renvoie l'identifiant complet (nom@ageroute.ci)
+  creerCompte(nom: string, motDePasse: string): Observable<string> {
+    return this.http
+      .post<{ succes: boolean; identifiant: string }>('/travaux/creer_compte.php', { nom, motDePasse })
+      .pipe(map((r) => r.identifiant));
   }
 
   private enregistrer(connecte: boolean, utilisateur = ''): void {
