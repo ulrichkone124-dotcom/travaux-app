@@ -1,25 +1,42 @@
 <div class="fond">
   <div class="carte">
     <img src="logo.png" alt="Logo de l'entreprise" class="logo">
-    <h1>Connexion</h1>
+    <h1>{{ modeCreation ? 'Créer un compte' : 'Connexion' }}</h1>
     <p class="sous-titre">Application de suivi des travaux</p>
 
     <label class="champ">
       <span>Identifiant</span>
-      <input type="text" [(ngModel)]="identifiant" autocomplete="username" (keydown.enter)="seConnecter()" />
+      <div class="saisie-domaine">
+        <input type="text" [(ngModel)]="nom" placeholder="exemple" autocomplete="username" (keydown.enter)="valider()" />
+        <span class="domaine">{{ DOMAINE }}</span>
+      </div>
     </label>
 
     <label class="champ">
-      <span>Mot de passe</span>
-      <input type="password" [(ngModel)]="motDePasse" autocomplete="current-password" (keydown.enter)="seConnecter()" />
+      <span>Mot de passe{{ modeCreation ? ' (8 caractères minimum)' : '' }}</span>
+      <input type="password" [(ngModel)]="motDePasse" autocomplete="current-password" (keydown.enter)="valider()" />
     </label>
+
+    @if (modeCreation) {
+      <label class="champ">
+        <span>Confirmer le mot de passe</span>
+        <input type="password" [(ngModel)]="confirmation" autocomplete="new-password" (keydown.enter)="valider()" />
+      </label>
+    }
 
     @if (erreur) {
       <div class="erreur">{{ erreur }}</div>
     }
+    @if (succes) {
+      <div class="succes">{{ succes }}</div>
+    }
 
-    <button type="button" class="bouton" [disabled]="enCours" (click)="seConnecter()">
-      {{ enCours ? 'Connexion...' : 'Se connecter' }}
+    <button type="button" class="bouton" [disabled]="enCours" (click)="valider()">
+      {{ enCours ? 'Patiente...' : (modeCreation ? 'Créer le compte' : 'Se connecter') }}
+    </button>
+
+    <button type="button" class="lien" (click)="basculer()">
+      {{ modeCreation ? "J'ai déjà un compte : me connecter" : "Pas encore de compte ? Créer un compte" }}
     </button>
   </div>
 </div>
