@@ -152,3 +152,24 @@ $fond: #f4f7fb;
     padding: 1rem;
   }
 }
+
+
+// Bouton de déconnexion, au-dessus de l'aide
+.bouton-deconnexion {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 0.35rem;
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bouton-deconnexion:hover {
+  background: #061a2e;
+}

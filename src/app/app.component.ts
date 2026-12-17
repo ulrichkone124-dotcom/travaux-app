@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -8,4 +9,14 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent {}
+export class AppComponent {
+  auth = inject(AuthService);
+  private router = inject(Router);
+
+  deconnecter(): void {
+    this.auth.deconnexion().subscribe({
+      next: () => this.router.navigateByUrl('/connexion'),
+      error: () => this.router.navigateByUrl('/connexion')
+    });
+  }
+}

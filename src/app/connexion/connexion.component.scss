@@ -1,0 +1,110 @@
+$bleu: #0a2540;
+$orange: #f57c00;
+$orange-fonce: #e06c00;
+$gris: #6b7280;
+$bordure: #dde3ec;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.fond {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 1.5rem;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, $bleu 0%, #3b6ea5 100%);
+}
+
+.carte {
+  width: min(380px, 92vw);
+  padding: 2rem 1.8rem;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.logo {
+  align-self: center;
+  height: 64px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: #fff;
+}
+
+h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 1.6rem;
+  color: $bleu;
+}
+
+.sous-titre {
+  margin: 0;
+  text-align: center;
+  color: $gris;
+  font-size: 0.9rem;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: $bleu;
+}
+
+.champ input {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid $bordure;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  background: #f8fafc;
+}
+
+.champ input:focus {
+  outline: none;
+  border-color: #3b6ea5;
+  box-shadow: 0 0 0 3px rgba(59, 110, 165, 0.15);
+}
+
+.erreur {
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #d32f2f;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.bouton {
+  margin-top: 0.4rem;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 10px;
+  background: $orange;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.bouton:hover:not(:disabled) {
+  background: $orange-fonce;
+}
+
+.bouton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
