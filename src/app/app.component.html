@@ -3,7 +3,6 @@
     <aside class="barre-laterale">
       <div class="entreprise">
         <img src="logo.png" alt="Logo de l'entreprise" class="logo">
-        <span class="nom-entreprise">Ageroute</span>
       </div>
 
       <p class="marque">Travaux</p>
@@ -38,8 +37,10 @@
 
       <div class="bas">
         <button type="button" class="bouton-deconnexion" (click)="deconnecter()">
+          <i class="bi bi-box-arrow-right"></i>
           <span>Déconnexion</span>
         </button>
+
         <a href="guide-utilisateur.pdf" download="Guide_utilisateur_Travaux.pdf" class="lien-secondaire">
           <svg class="icone" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="9" />
@@ -53,6 +54,18 @@
   }
 
   <main class="contenu">
-    <router-outlet />
+    @if (auth.connecte) {
+      <header class="profil">
+        <i class="bi bi-person-circle"></i>
+        <div class="identite">
+          <strong>{{ nomAffiche }}</strong>
+          <small>{{ auth.utilisateur }}</small>
+        </div>
+      </header>
+    }
+
+    <div class="zone-page">
+      <router-outlet />
+    </div>
   </main>
 </div>

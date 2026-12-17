@@ -173,3 +173,68 @@ $fond: #f4f7fb;
 .bouton-deconnexion:hover {
   background: #061a2e;
 }
+
+// Le contenu se découpe en : profil en haut, puis la page
+.contenu {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1.2rem 1.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+// Badge de profil en haut à droite de chaque page
+.profil {
+  flex: none;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+  padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.profil .bi-person-circle {
+  font-size: 1.9rem;
+  color: #f57c00;
+  line-height: 1;
+}
+
+.identite {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.identite strong {
+  font-size: 0.9rem;
+  color: #0a2540;
+}
+
+.identite small {
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+// Zone de la page : prend toute la place restante
+.zone-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+// Icône Bootstrap du bouton Déconnexion
+.bouton-deconnexion i {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.bouton-deconnexion {
+  gap: 0.75rem;
+}
