@@ -1,11 +1,12 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Equipe, Personne, RhService } from '../services/rh.service';
 
 @Component({
   selector: 'app-equipes',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, DecimalPipe],
   templateUrl: './equipes.component.html',
   styleUrl: '../rh/rh.scss'
 })
