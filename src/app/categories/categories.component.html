@@ -1,0 +1,30 @@
+<section class="page">
+  <header>
+    <h1 class="titre">Catégories</h1>
+    <p class="sous-titre">Les personnes concernées par chaque catégorie</p>
+  </header>
+
+  <div class="grille">
+    @for (c of CATEGORIES; track c) {
+      <div class="carte">
+        <h2 class="titre" style="font-size:1.1rem">{{ c }}s</h2>
+        <p class="vide">{{ pour(c).length }} personne(s)</p>
+        @if (pour(c).length === 0) {
+          <p class="vide">Aucune personne dans cette catégorie.</p>
+        } @else {
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.6rem">
+            @for (p of pour(c); track p.id) {
+              <li>
+                <div class="personne">
+                  <img src="logo.png" alt="" class="mini-logo" />
+                  <span class="code">{{ p.code }}</span>
+                  <span>{{ p.nom }} {{ p.prenoms }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </div>
+</section>

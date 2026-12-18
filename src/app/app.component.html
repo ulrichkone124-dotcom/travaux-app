@@ -34,6 +34,11 @@
           </svg>
           <span>Historique</span>
         </a>
+
+        <a routerLink="/personnel" routerLinkActive="actif"><i class="bi bi-people"></i><span>Personnel</span></a>
+        <a routerLink="/categories" routerLinkActive="actif"><i class="bi bi-tags"></i><span>Catégories</span></a>
+        <a routerLink="/equipes" routerLinkActive="actif"><i class="bi bi-diagram-3"></i><span>Équipes</span></a>
+        <a routerLink="/emplacements" routerLinkActive="actif"><i class="bi bi-geo-alt"></i><span>Emplacements</span></a>
       </nav>
 
       <div class="bas">
@@ -56,24 +61,13 @@
 
   <main class="contenu">
     @if (auth.connecte) {
-      <header class="profil">
+      <a class="profil" routerLink="/profil" title="Modifier mon profil">
         <i class="bi bi-person-circle"></i>
-        @if (!editionNom) {
-          <button type="button" class="identite" (click)="ouvrirEdition()" title="Cliquer pour modifier votre nom">
-            <strong>{{ nomAffiche }}</strong>
-            <small>{{ auth.utilisateur }}</small>
-          </button>
-        } @else {
-          <input
-            type="text"
-            class="saisie-nom"
-            maxlength="60"
-            [(ngModel)]="saisieNom"
-            (keydown.enter)="validerNom()"
-            (keydown.escape)="annulerEdition()"
-            (blur)="validerNom()" />
-        }
-      </header>
+        <div class="identite">
+          <strong>{{ nomAffiche }}</strong>
+          <small>{{ auth.utilisateur }}</small>
+        </div>
+      </a>
     }
 
     <div class="zone-page">

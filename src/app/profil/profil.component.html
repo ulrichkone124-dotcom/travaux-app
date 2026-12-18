@@ -1,0 +1,24 @@
+<section class="page">
+  <header>
+    <h1 class="titre">Mon profil</h1>
+    <p class="sous-titre">Modifie le nom affiché dans l'application</p>
+  </header>
+
+  <div class="carte" style="max-width:520px">
+    <p class="sous-titre">Identifiant de connexion : <span class="code">{{ auth.utilisateur }}</span></p>
+
+    <label class="champ" style="margin-top:1rem">
+      <span>Nom affiché</span>
+      <input type="text" [(ngModel)]="nom" maxlength="60" (keydown.enter)="valider()" />
+    </label>
+
+    <div class="actions" style="margin-top:1rem">
+      <button type="button" class="btn principal" [disabled]="enCours" (click)="valider()">
+        {{ enCours ? 'Enregistrement...' : 'Valider' }}
+      </button>
+      <button type="button" class="btn" (click)="annuler()">Annuler</button>
+    </div>
+
+    @if (erreur) { <div class="message erreur" style="margin-top:0.8rem">× {{ erreur }}</div> }
+  </div>
+</section>

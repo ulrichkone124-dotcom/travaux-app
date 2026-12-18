@@ -1,0 +1,52 @@
+<section class="page">
+  <header>
+    <h1 class="titre">Équipes</h1>
+    <p class="sous-titre">Chef d'équipe, zone de travail, et avancement de la zone</p>
+  </header>
+
+  <div class="carte">
+    <h2 class="titre" style="font-size:1rem">{{ fiche.id ? "Modifier l'équipe" : 'Nouvelle équipe' }}</h2>
+    <div class="formulaire">
+      <label class="champ"><span>Nom de l'équipe</span>
+        <input type="text" [(ngModel)]="fiche.nom" /></label>
+      <label class="champ"><span>Chef d'équipe</span>
+        <select [(ngModel)]="fiche.chef_id">
+          <option [ngValue]="null">— Aucun —</option>
+          @for (p of personnel; track p.id) { <option [ngValue]="p.id">{{ p.nom }} {{ p.prenoms }}</option> }
+        </select></label>
+      <label class="champ"><span>Zone de travail</span>
+        <input type="text" [(ngModel)]="fiche.zone" placeholder="ex. PK15 - PK128" /></label>
+      <label class="champ"><span>Objectif (m²)</span>
+        <input type="number" min="0" [(ngModel)]="fiche.objectif" /></label>
+    </div>
+    <div class="actions" style="margin-top:0.8rem">
+      <button type="button" class="btn principal" (click)="enregistrer()">Enregistrer</button>
+      <button type="button" class="btn" (click)="nouvelle()">Nouvelle équipe</button>
+    </div>
+    @if (message) { <div class="message ok" style="margin-top:0.6rem">→ {{ message }}</div> }
+    @if (erreur) { <div class="message erreur" style="margin-top:0.6rem">× {{ erreur }}</div> }
+  </div>
+
+  @if (equipes.length === 0) {
+    <p class="vide">Aucune équipe enregistrée.</p>
+  }
+
+  <div class="grille">
+    @for (q of equipes; track q.id) {
+      <div class="carte">
+        <div class="actions" style="justify-content:space-between">
+          <strong>{{ q.nom }}</strong>
+          <span class="code">{{ q.pourcentage | number:'1.0-1' }} %</span>
+        </div>
+        <p class="sous-titre">Chef : {{ q.chef || '—' }}</p>
+        <p class="sous-titre">Zone : {{ q.zone }}</p>
+        <p class="sous-titre">Réalisé : {{ q.realise | number:'1.0-0' }} / {{ q.objectif | number:'1.0-0' }} m²</p>
+        <div class="progres" style="margin:0.6rem 0"><span [style.width.%]="q.pourcentage"></span></div>
+        <div class="actions">
+          <button type="button" class="btn" (click)="modifier(q)">Modifier</button>
+          <button type="button" class="btn danger" (click)="supprimer(q)">Supprimer</button>
+        </div>
+      </div>
+    }
+  </div>
+</section>

@@ -306,3 +306,22 @@ $fond: #f4f7fb;
   outline: none;
   border-color: #f57c00;
 }
+
+// Badge de profil : lien cliquable vers la page Mon profil
+a.profil {
+  text-decoration: none;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+a.profil:hover {
+  filter: brightness(1.15);
+}
+
+// Icônes Bootstrap du menu
+.menu a .bi {
+  font-size: 1.15rem;
+  line-height: 1;
+  width: 20px;
+  text-align: center;
+}

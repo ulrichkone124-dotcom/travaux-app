@@ -1,0 +1,60 @@
+<section class="page">
+  <header>
+    <h1 class="titre">Fiche de présence</h1>
+    <p class="sous-titre">Choisis la période (7 jours maximum), puis clique sur une case : présent, absent, ou vide.</p>
+  </header>
+
+  <div class="carte">
+    <div class="formulaire">
+      <label class="champ"><span>Date de début</span>
+        <input type="date" [(ngModel)]="debut" (change)="changerPeriode()" /></label>
+      <label class="champ"><span>Date de fin</span>
+        <input type="date" [(ngModel)]="fin" (change)="changerPeriode()" /></label>
+      <div class="actions">
+        <button type="button" class="btn principal" [disabled]="dates.length === 0" (click)="enregistrer()">Enregistrer la fiche</button>
+      </div>
+    </div>
+    @if (erreur) { <div class="message erreur" style="margin-top:0.6rem">× {{ erreur }}</div> }
+    @if (message) { <div class="message ok" style="margin-top:0.6rem">→ {{ message }}</div> }
+  </div>
+
+  @if (dates.length > 0 && personnel.length > 0) {
+    <div class="carte" style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Personne</th>
+            @for (d of dates; track d) {
+              <th style="text-align:center">{{ libelle(d).jour }}<br /><small>{{ libelle(d).date }}</small></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of personnel; track p.id) {
+            <tr>
+              <td>
+                <div class="personne">
+                  <img src="logo.png" alt="" class="mini-logo" />
+                  <span class="code">{{ p.code }}</span>
+                  <span>{{ p.nom }} {{ p.prenoms }}</span>
+                </div>
+              </td>
+              @for (d of dates; track d) {
+                <td style="text-align:center">
+                  <button type="button" class="btn" style="min-width:44px"
+                          (click)="basculer(p, d)"
+                          [style.color]="statut(p, d) === 'present' ? '#16a34a' : (statut(p, d) === 'absent' ? '#dc2626' : '#9ca3af')">
+                    {{ statut(p, d) === 'present' ? '→' : (statut(p, d) === 'absent' ? '×' : '·') }}
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="vide" style="margin-top:0.6rem">→ présent &nbsp;&nbsp; × absent &nbsp;&nbsp; · non renseigné</p>
+    </div>
+  } @else {
+    <p class="vide">Aucune personne enregistrée : ajoute-les d'abord dans la page Personnel.</p>
+  }
+</section>

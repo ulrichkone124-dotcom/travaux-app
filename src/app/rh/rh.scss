@@ -1,0 +1,188 @@
+$bleu: #0a2540;
+$bleu-c: #3b6ea5;
+$orange: #f57c00;
+$gris: #6b7280;
+$bordure: #dde3ec;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.page {
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-family: Arial, sans-serif;
+  color: #0f172a;
+}
+
+.titre {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: normal;
+  text-transform: uppercase;
+  color: $bleu;
+}
+
+.sous-titre {
+  margin: 0;
+  color: $gris;
+  font-size: 0.9rem;
+}
+
+.carte {
+  background: #fff;
+  border: 1px solid $bordure;
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.formulaire {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.7rem;
+  align-items: end;
+}
+
+label.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: $gris;
+}
+
+.champ input,
+.champ select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid $bordure;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: #f8fafc;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 0.5rem 1rem;
+  border-radius: 9px;
+  border: 1px solid $bleu;
+  background: #fff;
+  color: $bleu;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.btn.principal {
+  background: $orange;
+  border-color: $orange;
+  color: #fff;
+  font-weight: bold;
+}
+
+.btn.danger {
+  border-color: #d32f2f;
+  color: #d32f2f;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.message {
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.message.ok {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.message.erreur {
+  background: #fdecea;
+  color: #d32f2f;
+}
+
+// Nom avec le logo de l'entreprise à côté
+.personne {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mini-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid $bordure;
+  padding: 1px;
+}
+
+// Code du personnel, en bleu
+.code {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: #e6eefb;
+  color: $bleu;
+  font-weight: bold;
+  font-size: 0.8rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th,
+td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid #eef2f7;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  color: $bleu;
+  background: #f3f6fb;
+  font-weight: 600;
+}
+
+// Barre de progression pour les zones des équipes
+.progres {
+  height: 10px;
+  border-radius: 6px;
+  background: #eef3fb;
+  overflow: hidden;
+}
+
+.progres > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, $bleu, $bleu-c);
+  border-radius: 6px;
+}
+
+.vide {
+  color: $gris;
+  font-size: 0.9rem;
+}
